@@ -71,6 +71,7 @@ TreeExecutionServer::TreeExecutionServer(const rclcpp::Node::SharedPtr& node)
   // create the action server
   const auto action_name = p_->params.action_name;
   RCLCPP_INFO(kLogger, "Starting Action Server: %s", action_name.c_str());
+  auto callback_group = node_->create_callback_group(rclcpp::CallbackGroupType::Reentrant);
   p_->action_server = rclcpp_action::create_server<ExecuteTree>(
       node_, action_name,
       [this](const rclcpp_action::GoalUUID& uuid,
@@ -82,7 +83,9 @@ TreeExecutionServer::TreeExecutionServer(const rclcpp::Node::SharedPtr& node)
       },
       [this](const std::shared_ptr<GoalHandleExecuteTree> goal_handle) {
         handle_accepted(std::move(goal_handle));
-      });
+      },
+      rcl_action_server_get_default_options(),
+      callback_group);
 
   // we use a wall timer to run asynchronously executeRegistration();
   rclcpp::VoidCallbackType callback = [this]() {
