@@ -59,6 +59,14 @@ struct TreeExecutionServer::Pimpl
   bool factory_initialized_ = false;
 
   rclcpp::WallTimer<rclcpp::VoidCallbackType>::SharedPtr single_shot_timer;
+
+  ~Pimpl()
+  {
+    if(action_thread.joinable())
+    {
+      action_thread.join();
+    }
+  }
 };
 
 TreeExecutionServer::TreeExecutionServer(const rclcpp::Node::SharedPtr& node)
